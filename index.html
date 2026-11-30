@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoné si Lou Gaw</title>
+<style>
+body{margin:0}
+/* Mise en page : bandeau d'accroche, tarifs, formulaire de commande qui ouvre WhatsApp, zones desservies */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --fg:#10222b; --muted:#53666f; --line:#d9e1e5;
+  --brand:#0b4f5c; --brand-fg:#ffffff; --accent:#f2a900; --accent-fg:#241800; --wa:#1f9d55;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1a20; --surface:#14262f; --fg:#eaf2f5; --muted:#9db1ba; --line:#243a45;
+  --brand:#5cc3d4; --brand-fg:#06232a; --accent:#f5b81c; --accent-fg:#241800; --wa:#35c274; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1a20; --surface:#14262f; --fg:#eaf2f5; --muted:#9db1ba; --line:#243a45;
+  --brand:#5cc3d4; --brand-fg:#06232a; --accent:#f5b81c; --accent-fg:#241800; --wa:#35c274; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:960px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);line-height:1.12;text-wrap:balance;margin:0}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px;flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+.logo span{color:var(--accent)}
+.tel{font-size:.9rem;color:var(--muted)}
+.tel b{color:var(--fg);font-variant-numeric:tabular-nums}
+.hero{padding-block:28px 36px;display:grid;gap:14px}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:700;max-width:18ch}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:52ch;margin:0}
+.cta{display:inline-block;margin-top:8px;background:var(--accent);color:var(--accent-fg);font-weight:600;
+  padding:14px 22px;border-radius:8px;text-decoration:none;width:fit-content}
+.cta:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:24px}
+.rate{padding:18px;background:var(--surface);border-top:3px solid var(--brand)}
+.rate.urgent{border-top-color:var(--accent)}
+.rate small{color:var(--muted);display:block}
+.rate strong{font-family:var(--font-display);font-size:2rem;font-variant-numeric:tabular-nums;display:block;margin:4px 0}
+.rate p{margin:0;color:var(--muted);font-size:.95rem}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-block:8px 40px}
+.svc{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.svc h3{font-size:1.1rem;margin-bottom:6px}
+.svc p{margin:0;color:var(--muted);font-size:.95rem}
+.order{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,4vw,32px);display:grid;gap:18px}
+.order h2{font-size:1.6rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:grid;gap:6px;font-size:.85rem;font-weight:600;color:var(--muted);min-width:0}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%;min-width:0}
+textarea{min-height:92px;resize:vertical}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;padding:10px 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--fg);font-weight:500;font-size:.95rem;background:var(--bg)}
+.seg label:has(input:checked){background:var(--brand);color:var(--brand-fg);border-color:var(--brand);font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px;background:var(--bg);border-radius:8px;border:1px dashed var(--line)}
+.price strong{font-family:var(--font-display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.price small{color:var(--muted)}
+button.send{background:var(--wa);color:#fff;border:0;font:inherit;font-weight:700;padding:15px 20px;border-radius:8px;cursor:pointer;font-size:1.05rem}
+button.send:hover{filter:brightness(1.08)}
+#err{color:#c0392b;font-size:.9rem;min-height:1.2em;margin:0}
+#sent{display:none;padding:14px 16px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+#sent a{color:var(--brand);font-weight:600}
+.zones{margin-block:40px 0}
+.zones h2{font-size:1.4rem;margin-bottom:10px}
+.zones p{color:var(--muted);margin:0;max-width:70ch}
+footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.cta,button.send{transition:filter .15s,transform .15s}.cta:hover{transform:translateY(-1px)}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Yoné si <span>Lou Gaw</span></div>
+    <div class="tel">WhatsApp : <b>+221 77 672 38 35</b></div>
+  </header>
+
+  <section class="hero">
+    <h1>Livraison partout à Dakar, 1 000 FCFA.</h1>
+    <p>Colis, repas, commandes de boutiques. Besoin que ça aille vite ? On livre en moins d'une heure pour 2 000 FCFA.</p>
+    <a class="cta" href="#commander">Commander une livraison</a>
+  </section>
+
+  <section class="rates" aria-label="Tarifs">
+    <div class="rate"><small>Livraison normale</small><strong>1 000 FCFA</strong><p>Partout à Dakar, quel que soit le quartier.</p></div>
+    <div class="rate urgent"><small>Livraison urgente</small><strong>2 000 FCFA</strong><p>Ta commande livrée à l'heure.</p></div>
+  </section>
+
+  <section class="services" aria-label="Nos services">
+    <div class="svc"><h3>Colis et courses</h3><p>Documents, paquets, courses du marché ou de la pharmacie, d'un point à un autre.</p></div>
+    <div class="svc"><h3>Repas</h3><p>Récupération chez ton restaurant préféré et livraison à la maison ou au bureau.</p></div>
+    <div class="svc"><h3>Boutiques en ligne</h3><p>Tu vends sur WhatsApp ou Instagram ? On livre tes clients dans tout Dakar.</p></div>
+  </section>
+
+  <section class="order" id="commander">
+    <h2>Commander une livraison</h2>
+    <form id="f" novalidate>
+      <div style="display:grid;gap:18px">
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend style="font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px">Type de livraison</legend>
+          <div class="seg">
+            <label><input type="radio" name="type" value="Colis / course" checked><span>Colis / course</span></label>
+            <label><input type="radio" name="type" value="Repas"><span>Repas</span></label>
+            <label><input type="radio" name="type" value="Commande boutique"><span>Boutique</span></label>
+          </div>
+        </fieldset>
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend style="font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px">Rapidité</legend>
+          <div class="seg">
+            <label><input type="radio" name="speed" value="normal" checked><span>Normale · 1 000 FCFA</span></label>
+            <label><input type="radio" name="speed" value="urgent"><span>Urgente, à l'heure · 2 000 FCFA</span></label>
+          </div>
+        </fieldset>
+        <div class="grid">
+          <label for="fromAddr">Adresse de ramassage<input id="fromAddr" placeholder="Ex : Rue 10 x Blaise Diagne, Médina" autocomplete="off"></label>
+          <label for="toAddr">Adresse de livraison<input id="toAddr" placeholder="Ex : Villa 24, Ouakam" autocomplete="off"></label>
+        </div>
+        <label for="what">Ce qu'il faut livrer<textarea id="what" placeholder="Ex : 2 plats de thieboudienne chez Fatou, à livrer avant 13 h"></textarea></label>
+        <div class="grid">
+          <label for="name">Ton nom<input id="name" autocomplete="name"></label>
+          <label for="phone">Ton numéro<input id="phone" type="tel" inputmode="tel" placeholder="77 123 45 67" autocomplete="tel"></label>
+        </div>
+        <div class="price" aria-live="polite">
+          <div><small>Prix de la livraison</small><br><strong id="price">1 000 FCFA</strong></div>
+          <small id="why">Livraison normale, partout à Dakar</small>
+        </div>
+        <p id="err" role="alert"></p>
+        <button class="send" type="submit">Envoyer ma commande sur WhatsApp</button>
+        <div id="sent">Ta commande est prête. Si WhatsApp ne s'est pas ouvert, <a id="wa" href="#" target="_blank" rel="noopener">touche ici</a>.</div>
+      </div>
+    </form>
+  </section>
+
+  <section class="zones">
+    <h2>Zones desservies</h2>
+    <p>Plateau, Médina, Fann, Point E, Mermoz, Sacré-Cœur, Liberté, HLM, Grand Dakar, Ouakam, Ngor, Yoff, Almadies, Parcelles Assainies, Pikine, Guédiawaye, Thiaroye, Keur Massar et Rufisque.</p>
+  </section>
+
+  <footer>Yoné si Lou Gaw, livraison à Dakar. WhatsApp : +221 77 672 38 35.</footer>
+</div>
+
+<script>
+var WHATSAPP = "221776723835";
+var PRICES = {normal:1000, urgent:2000};
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";}
+function speed(){return document.querySelector('input[name="speed"]:checked').value;}
+function compute(){
+  var s=speed(), p=PRICES[s];
+  document.getElementById("price").textContent=fmt(p);
+  document.getElementById("why").textContent=s==="urgent"?"Livraison urgente, à l'heure":"Livraison normale, partout à Dakar";
+  return p;
+}
+document.querySelectorAll('input[name="speed"]').forEach(function(r){r.addEventListener("change",compute);});
+compute();
+
+document.getElementById("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=function(id){return document.getElementById(id).value.trim();};
+  var err=document.getElementById("err");
+  if(!v("what")||!v("toAddr")||!v("name")||!v("phone")){err.textContent="Complète au moins : ce qu'il faut livrer, l'adresse de livraison, ton nom et ton numéro.";return;}
+  err.textContent="";
+  var type=document.querySelector('input[name="type"]:checked').value;
+  var s=speed(), p=compute();
+  var msg="Bonjour, je souhaite une livraison.\n\nType : "+type+
+    "\nRapidité : "+(s==="urgent"?"Urgente, à l'heure":"Normale")+
+    "\nRamassage : "+(v("fromAddr")||"à préciser")+
+    "\nLivraison : "+v("toAddr")+
+    "\nÀ livrer : "+v("what")+
+    "\nPrix : "+fmt(p)+
+    "\n\nNom : "+v("name")+"\nTéléphone : "+v("phone");
+  var url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
+  var link=document.getElementById("wa"); link.href=url;
+  document.getElementById("sent").style.display="block";
+  link.click();
+});
+</script>
+</body>
+</html>
