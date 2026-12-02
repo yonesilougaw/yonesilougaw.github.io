@@ -164,6 +164,18 @@ function compute(){
 document.querySelectorAll('input[name="speed"]').forEach(function(r){r.addEventListener("change",compute);});
 compute();
 
+(function(){
+  try{
+    var p=new URLSearchParams(location.search);
+    var a=p.get("a"), v=p.get("v"), n=p.get("n"), t=p.get("t");
+    if(!a&&!v&&!n&&!t) return;
+    var set=function(id,val){if(val)document.getElementById(id).value=val;};
+    if(a) set("what","Article acheté sur Dieunde Ak Diaye Si Lou Yombou : "+a);
+    set("fromAddr",v); set("name",n);
+    if(t){var d=t.replace(/\D/g,""); if(d.length===12&&d.indexOf("221")===0) d=d.slice(3); set("phone",d);}
+  }catch(e){}
+})();
+
 document.getElementById("f").addEventListener("submit",function(e){
   e.preventDefault();
   var v=function(id){return document.getElementById(id).value.trim();};
