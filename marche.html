@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoné Marché</title>
+<style>
+/* Mise en page : en-tête, accroche + recherche, catégories, annonces publiées, étapes, formulaire "Vendre" avec photos, espace admin */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --fg:#10222b; --muted:#53666f; --line:#d9e1e5;
+  --brand:#0b4f5c; --brand-fg:#ffffff; --accent:#f2a900; --accent-fg:#241800; --wa:#1f9d55; --danger:#c0392b;
+  --font-display:"Space Grotesk",system-ui,sans-serif; --font-body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1a20; --surface:#14262f; --fg:#eaf2f5; --muted:#9db1ba; --line:#243a45;
+  --brand:#5cc3d4; --brand-fg:#06232a; --accent:#f5b81c; --accent-fg:#241800; --wa:#35c274; --danger:#ff7b6b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);line-height:1.12;text-wrap:balance;margin:0}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px;flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-weight:700;font-size:1.25rem}
+.logo span{color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:600;padding:11px 18px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;text-align:center}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hero{padding-block:24px 20px;display:grid;gap:14px}
+.hero h1{font-size:clamp(1.9rem,5.5vw,3rem);font-weight:700;max-width:20ch}
+.hero p{color:var(--muted);font-size:1.05rem;max-width:56ch;margin:0}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%;min-width:0}
+textarea{min-height:92px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-block:6px 14px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-fg);border-color:var(--brand);font-weight:600}
+.count{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ph{aspect-ratio:4/3;background:var(--bg);display:grid;place-items:center;font-family:var(--font-display);font-size:2.4rem;font-weight:700;color:var(--brand);position:relative;border-bottom:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.thumbs{display:flex;gap:6px;padding:8px 14px 0}
+.thumbs button{width:44px;height:44px;border:2px solid var(--line);border-radius:6px;padding:0;overflow:hidden;background:var(--bg);cursor:pointer}
+.thumbs button[aria-current="true"]{border-color:var(--brand)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:14px;display:grid;gap:6px;flex:1;align-content:start}
+.body h3{font-size:1.02rem}
+.price{font-family:var(--font-display);font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.meta{color:var(--muted);font-size:.86rem}
+.desc{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.card .btn.buy{margin:0 14px 14px;background:var(--wa);color:#fff}
+.empty{padding:32px 0;color:var(--muted)}
+section.blk{margin-top:44px}
+section.blk h2{font-size:1.5rem;margin-bottom:14px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+ol.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--brand-fg);font-weight:700;margin-bottom:8px}
+ol.steps b{display:block;margin-bottom:2px}
+ol.steps span{color:var(--muted);font-size:.93rem}
+.form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,4vw,28px);display:grid;gap:16px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:grid;gap:6px;font-size:.85rem;font-weight:600;color:var(--muted);min-width:0}
+#err,#aerr{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:0}
+.send{background:var(--wa);color:#fff;border:0;font:inherit;font-weight:700;padding:14px 18px;border-radius:8px;cursor:pointer;font-size:1.02rem}
+.send[disabled]{opacity:.6;cursor:wait}
+#sent{display:none;padding:14px 16px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+#sent a{color:var(--brand);font-weight:600}
+.note{font-size:.88rem;color:var(--muted);margin:0}
+.prev{display:flex;gap:8px;flex-wrap:wrap}
+.prev img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.deliv{margin-top:44px;background:var(--brand);color:var(--brand-fg);border-radius:12px;padding:clamp(16px,4vw,26px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.deliv p{margin:0;max-width:56ch}
+.deliv .btn{background:var(--accent);color:var(--accent-fg)}
+#admin{display:none}
+.arow{display:grid;grid-template-columns:72px 1fr;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.arow img,.arow .noimg{width:72px;height:72px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.arow .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-fg)}
+.pill.ok{background:var(--wa);color:#fff}
+footer{margin-top:28px;font-size:.85rem;color:var(--muted)}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.send{transition:filter .15s}.btn:hover,.send:hover{filter:brightness(1.08)}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Yoné<span>.</span>Marché</div>
+    <a class="btn" href="#vendre">Vendre un article</a>
+  </header>
+
+  <section class="hero">
+    <h1>Achète et vends à Dakar, simplement.</h1>
+    <p>Tu as un article à vendre ? Poste ton annonce avec tes photos. Tu veux acheter ? Contacte le vendeur sur WhatsApp. La livraison est possible partout à Dakar.</p>
+    <label for="q" style="max-width:520px">Chercher un article<input id="q" type="search" placeholder="Ex : téléphone, sac, ventilateur" autocomplete="off"></label>
+  </section>
+
+  <div class="chips" id="chips" role="group" aria-label="Catégories"></div>
+  <p class="count" id="count" aria-live="polite">Chargement des annonces…</p>
+  <div class="grid" id="grid"></div>
+
+  <section class="blk" aria-labelledby="h-how">
+    <h2 id="h-how">Comment ça marche</h2>
+    <ol class="steps">
+      <li><b>Poste ton annonce</b><span>Remplis le formulaire plus bas et ajoute 1 à 3 photos.</span></li>
+      <li><b>On la vérifie</b><span>Elle est publiée après une vérification, en général dans la journée.</span></li>
+      <li><b>L'acheteur te contacte</b><span>Il clique sur « Acheter sur WhatsApp » et vous vous mettez d'accord.</span></li>
+    </ol>
+  </section>
+
+  <section class="blk" id="vendre" aria-labelledby="h-sell">
+    <h2 id="h-sell">Vendre un article</h2>
+    <form class="form" id="f" novalidate>
+      <div class="f2">
+        <label for="pname">Article à vendre<input id="pname" maxlength="100" placeholder="Ex : Ventilateur de table" autocomplete="off"></label>
+        <label for="pcat">Catégorie<select id="pcat"></select></label>
+        <label for="pprice">Prix demandé (FCFA)<input id="pprice" inputmode="numeric" placeholder="Ex : 8000" autocomplete="off"></label>
+        <label for="pstate">État<select id="pstate"><option>Neuf</option><option>Occasion</option></select></label>
+        <label for="pcity">Quartier ou ville<input id="pcity" maxlength="60" placeholder="Ex : Pikine" autocomplete="off"></label>
+      </div>
+      <label for="pdesc">Description<textarea id="pdesc" maxlength="1000" placeholder="Marque, taille, couleur, défauts éventuels"></textarea></label>
+      <label for="photos">Photos (1 à 3)<input id="photos" type="file" accept="image/*" multiple></label>
+      <div class="prev" id="prev"></div>
+      <div class="f2">
+        <label for="sname">Ton nom<input id="sname" maxlength="60" autocomplete="name"></label>
+        <label for="sphone">Ton numéro WhatsApp<input id="sphone" type="tel" inputmode="tel" maxlength="20" placeholder="77 123 45 67" autocomplete="tel"></label>
+      </div>
+      <p class="note">Ton numéro sera visible sur l'annonce pour que les acheteurs puissent te contacter. L'annonce apparaît après vérification.</p>
+      <p id="err" role="alert"></p>
+      <button class="send" id="go" type="submit">Envoyer mon annonce</button>
+      <div id="sent"></div>
+    </form>
+  </section>
+
+  <section class="deliv">
+    <p><b>Besoin de livraison ?</b> Yoné si Lou Gaw livre partout à Dakar : 1 000 FCFA en normale, 2 000 FCFA en express (30 minutes maximum).</p>
+    <a class="btn" href="https://yonesilougaw.github.io" target="_blank" rel="noopener">Commander une livraison</a>
+  </section>
+
+  <section class="blk" id="admin" aria-labelledby="h-admin">
+    <h2 id="h-admin">Espace admin</h2>
+    <p class="note" id="who" style="margin-bottom:12px">Réservé au propriétaire du site.</p>
+    <p><button class="btn" id="login" type="button">Se connecter avec Google</button> <button class="btn alt" id="logout" type="button" hidden>Se déconnecter</button></p>
+    <p id="aerr" role="alert"></p>
+    <div id="alist"></div>
+  </section>
+
+  <footer>Yoné Marché, Dakar. Contact : WhatsApp +221 77 672 38 35. <a href="#admin" id="adminlink">Admin</a></footer>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, doc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+var firebaseConfig = {
+  apiKey: "AIzaSyAjT-HNiLYWlcSe8W3TqdiIMHY3FnH49gw",
+  authDomain: "lo-diaye-ma-dieunde.firebaseapp.com",
+  projectId: "lo-diaye-ma-dieunde",
+  storageBucket: "lo-diaye-ma-dieunde.firebasestorage.app",
+  messagingSenderId: "166063067263",
+  appId: "1:166063067263:web:b392d0719a86c8bd4daf4a"
+};
+var WHATSAPP = "221776723835";
+var CATS = ["Téléphones et électronique","Mode","Maison","Beauté","Autre"];
+
+var app = initializeApp(firebaseConfig);
+var db = getFirestore(app);
+var auth = getAuth(app);
+var $ = function(id){return document.getElementById(id);};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";}
+function digits(s){return String(s).replace(/\D/g,"");}
+function phone(t){var d=digits(t);if(d.length===9)d="221"+d;return d;}
+function wa(num,msg){return "https://wa.me/"+num+"?text="+encodeURIComponent(msg);}
+
+/* ---------- Annonces publiées ---------- */
+var ADS=[], cat="Tout", q="";
+var pcat=$("pcat");
+CATS.forEach(function(c){pcat.add(new Option(c,c));});
+
+function renderChips(){
+  var box=$("chips"); box.innerHTML="";
+  ["Tout"].concat(CATS).forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=c;
+    b.setAttribute("aria-pressed",c===cat?"true":"false");
+    b.onclick=function(){cat=c;renderChips();render();};
+    box.appendChild(b);
+  });
+}
+function render(){
+  var term=q.toLowerCase();
+  var list=ADS.filter(function(p){
+    return (cat==="Tout"||p.cat===cat)&&(!term||((p.titre||"")+" "+p.cat+" "+(p.ville||"")).toLowerCase().indexOf(term)>-1);
+  });
+  $("count").textContent=list.length+(list.length>1?" annonces":" annonce");
+  var grid=$("grid");
+  if(!list.length){grid.innerHTML='<p class="empty">'+(ADS.length?"Aucune annonce pour cette recherche. Essaie un autre mot ou une autre catégorie.":"Aucune annonce pour le moment. Sois le premier à vendre !")+'</p>';return;}
+  grid.innerHTML=list.map(function(p,i){
+    var imgs=p.imgs||[];
+    var ph=imgs.length?'<img src="'+esc(imgs[0])+'" alt="'+esc(p.titre)+'" data-main="'+p.id+'">':esc((p.titre||"?").charAt(0).toUpperCase());
+    var th=imgs.length>1?'<div class="thumbs">'+imgs.map(function(s,k){return '<button type="button" data-id="'+p.id+'" data-k="'+k+'" aria-label="Photo '+(k+1)+'"'+(k===0?' aria-current="true"':'')+'><img src="'+esc(s)+'" alt=""></button>';}).join("")+'</div>':"";
+    var msg="Bonjour, je suis intéressé par : "+p.titre+" ("+fmt(p.prix)+") vu sur Yoné Marché.";
+    return '<article class="card"><div class="ph">'+ph+'</div>'+th+
+      '<div class="body"><h3>'+esc(p.titre)+'</h3><div class="price">'+fmt(p.prix)+'</div>'+
+      '<div class="meta">'+esc(p.etat)+' · '+esc(p.ville||"Dakar")+' · '+esc(p.vendeur||"")+'</div>'+
+      (p.desc?'<div class="desc">'+esc(p.desc)+'</div>':"")+'</div>'+
+      '<a class="btn buy" href="'+wa(phone(p.tel),msg)+'" target="_blank" rel="noopener">Acheter sur WhatsApp</a></article>';
+  }).join("");
+  grid.querySelectorAll(".thumbs button").forEach(function(b){
+    b.onclick=function(){
+      var ad=ADS.find(function(x){return x.id===b.dataset.id;});
+      var card=b.closest(".card");
+      card.querySelector(".ph img").src=ad.imgs[Number(b.dataset.k)];
+      card.querySelectorAll(".thumbs button").forEach(function(o){o.removeAttribute("aria-current");});
+      b.setAttribute("aria-current","true");
+    };
+  });
+}
+function byDate(a,b){return ((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0);}
+async function loadAds(){
+  try{
+    var snap=await getDocs(query(collection(db,"annonces"),where("statut","==","publie")));
+    ADS=snap.docs.map(function(d){var x=d.data();x.id=d.id;return x;}).sort(byDate);
+    render();
+  }catch(e){
+    $("count").textContent="Impossible de charger les annonces pour le moment.";
+    console.error(e);
+  }
+}
+$("q").addEventListener("input",function(e){q=e.target.value.trim();render();});
+renderChips(); loadAds();
+
+/* ---------- Photos : réduction avant envoi ---------- */
+var PHOTOS=[];
+function toJpeg(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var k=Math.min(1,800/Math.max(im.width,im.height));
+        var c=document.createElement("canvas");
+        c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.72));
+      };
+      im.onerror=rej; im.src=r.result;
+    };
+    r.onerror=rej; r.readAsDataURL(file);
+  });
+}
+$("photos").addEventListener("change",async function(e){
+  var files=Array.prototype.slice.call(e.target.files,0,3);
+  $("err").textContent="";
+  try{
+    PHOTOS=await Promise.all(files.map(toJpeg));
+    $("prev").innerHTML=PHOTOS.map(function(s){return '<img src="'+s+'" alt="Photo choisie">';}).join("");
+  }catch(x){PHOTOS=[];$("prev").innerHTML="";$("err").textContent="Une photo n'a pas pu être lue. Essaie une autre photo.";}
+});
+
+/* ---------- Envoi d'une annonce ---------- */
+$("f").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var v=function(id){return $(id).value.trim();};
+  var err=$("err");
+  var prix=Number(digits(v("pprice")));
+  if(!v("pname")||!prix||!v("sname")||digits(v("sphone")).length<9){err.textContent="Complète : l'article, le prix, ton nom et ton numéro WhatsApp (9 chiffres).";return;}
+  if(!PHOTOS.length){err.textContent="Ajoute au moins une photo de l'article.";return;}
+  err.textContent="";
+  var go=$("go"); go.disabled=true; go.textContent="Envoi en cours…";
+  var titre=v("pname");
+  try{
+    await addDoc(collection(db,"annonces"),{
+      titre:titre, prix:prix, cat:v("pcat"), etat:v("pstate"), ville:v("pcity"), desc:v("pdesc"),
+      vendeur:v("sname"), tel:phone(v("sphone")), imgs:PHOTOS, statut:"en_attente", createdAt:serverTimestamp()
+    });
+    var msg="Bonjour, je viens de poster une annonce sur Yoné Marché : "+titre+" ("+fmt(prix)+"). Merci de la publier.";
+    $("sent").style.display="block";
+    $("sent").innerHTML='Ton annonce est bien envoyée. Elle apparaîtra après vérification. Pour aller plus vite, <a href="'+wa(WHATSAPP,msg)+'" target="_blank" rel="noopener">préviens-nous sur WhatsApp</a>.';
+    $("f").reset(); PHOTOS=[]; $("prev").innerHTML="";
+  }catch(x){
+    console.error(x);
+    err.textContent="L'envoi n'a pas marché. Vérifie ta connexion et réessaie. Si ça continue, envoie ton annonce sur WhatsApp au +221 77 672 38 35.";
+  }
+  go.disabled=false; go.textContent="Envoyer mon annonce";
+});
+
+/* ---------- Espace admin ---------- */
+function showAdmin(){ $("admin").style.display="block"; }
+if(location.hash==="#admin") showAdmin();
+$("adminlink").addEventListener("click",showAdmin);
+window.addEventListener("hashchange",function(){if(location.hash==="#admin")showAdmin();});
+
+$("login").addEventListener("click",async function(){
+  $("aerr").textContent="";
+  try{ await signInWithPopup(auth,new GoogleAuthProvider()); }
+  catch(x){ console.error(x); $("aerr").textContent="Connexion impossible : "+(x.code||x.message); }
+});
+$("logout").addEventListener("click",function(){signOut(auth);});
+
+async function loadAdmin(){
+  var box=$("alist");
+  try{
+    var snap=await getDocs(collection(db,"annonces"));
+    var rows=snap.docs.map(function(d){var x=d.data();x.id=d.id;return x;}).sort(byDate);
+    if(!rows.length){box.innerHTML='<p class="note">Aucune annonce.</p>';return;}
+    box.innerHTML=rows.map(function(p){
+      var pub=p.statut==="publie";
+      var im=(p.imgs&&p.imgs[0])?'<img src="'+esc(p.imgs[0])+'" alt="">':'<div class="noimg"></div>';
+      return '<div class="arow">'+im+'<div><span class="pill'+(pub?' ok':'')+'">'+(pub?"Publiée":"En attente")+'</span> <b>'+esc(p.titre)+'</b><br>'+
+        fmt(p.prix)+' · '+esc(p.cat)+' · '+esc(p.etat)+' · '+esc(p.ville||"")+'<br>'+esc(p.vendeur)+' · '+esc(p.tel)+
+        (p.desc?'<br><span class="desc">'+esc(p.desc)+'</span>':'')+'</div>'+
+        '<div class="acts">'+(pub?'<button class="btn alt" data-a="hide" data-id="'+p.id+'" type="button">Retirer du site</button>':'<button class="btn" data-a="pub" data-id="'+p.id+'" type="button">Publier</button>')+
+        '<button class="btn danger" data-a="del" data-id="'+p.id+'" type="button">Supprimer</button></div></div>';
+    }).join("");
+    box.querySelectorAll("button[data-a]").forEach(function(b){
+      b.onclick=async function(){
+        var ref=doc(db,"annonces",b.dataset.id), a=b.dataset.a;
+        if(a==="del"){
+          if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer la suppression";return;}
+          await deleteDoc(ref);
+        } else {
+          await updateDoc(ref,{statut:a==="pub"?"publie":"en_attente"});
+        }
+        loadAdmin(); loadAds();
+      };
+    });
+  }catch(x){
+    console.error(x);
+    box.innerHTML='<p class="note">Accès refusé : ce compte n\'est pas le compte administrateur.</p>';
+  }
+}
+onAuthStateChanged(auth,function(user){
+  $("logout").hidden=!user; $("login").hidden=!!user;
+  $("who").textContent=user?("Connecté : "+user.email):"Réservé au propriétaire du site.";
+  if(user){ showAdmin(); loadAdmin(); } else { $("alist").innerHTML=""; }
+});
+</script>
+</body>
+</html>
