@@ -81,13 +81,13 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
 
   <section class="hero">
     <h1>Livraison partout à Dakar, 1 000 FCFA.</h1>
-    <p>Colis, repas, commandes de boutiques. Besoin que ça aille vite ? On livre en moins d'une heure pour 2 000 FCFA.</p>
+    <p>Colis, repas, commandes de boutiques. Besoin que ça aille vite ? Livraison express en 30 minutes maximum pour 2 000 FCFA.</p>
     <a class="cta" href="#commander">Commander une livraison</a>
   </section>
 
   <section class="rates" aria-label="Tarifs">
-    <div class="rate"><small>Livraison normale</small><strong>1 000 FCFA</strong><p>Partout à Dakar, quel que soit le quartier.</p></div>
-    <div class="rate urgent"><small>Livraison urgente</small><strong>2 000 FCFA</strong><p>Ta commande livrée à l'heure.</p></div>
+    <div class="rate"><small>Livraison normale</small><strong>1 000 FCFA</strong><p>Partout à Dakar. Récupération des colis de 10h à 16h, livraison à 17h.</p></div>
+    <div class="rate urgent"><small>Livraison express</small><strong>2 000 FCFA</strong><p>Ton colis est livré en 30 minutes maximum.</p></div>
   </section>
 
   <section class="services" aria-label="Nos services">
@@ -109,10 +109,10 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
           </div>
         </fieldset>
         <fieldset style="border:0;padding:0;margin:0">
-          <legend style="font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px">Rapidité</legend>
+          <legend style="font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:8px">Choisis ta livraison (obligatoire)</legend>
           <div class="seg">
-            <label><input type="radio" name="speed" value="normal" checked><span>Normale · 1 000 FCFA</span></label>
-            <label><input type="radio" name="speed" value="urgent"><span>Urgente, à l'heure · 2 000 FCFA</span></label>
+            <label><input type="radio" name="speed" value="normal"><span>Normale · 1 000 FCFA · livraison à 17h</span></label>
+            <label><input type="radio" name="speed" value="urgent"><span>Express · 2 000 FCFA · 30 min maximum</span></label>
           </div>
         </fieldset>
         <div class="grid">
@@ -121,9 +121,14 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
         </div>
         <label for="what">Ce qu'il faut livrer<textarea id="what" placeholder="Ex : 2 plats de thieboudienne chez Fatou, à livrer avant 13 h"></textarea></label>
         <div class="grid">
-          <label for="name">Ton nom<input id="name" autocomplete="name"></label>
-          <label for="phone">Ton numéro<input id="phone" type="tel" inputmode="tel" placeholder="77 123 45 67" autocomplete="tel"></label>
+          <label for="name">Nom de l'expéditeur (celui qui envoie)<input id="name" autocomplete="name"></label>
+          <label for="phone">Numéro de l'expéditeur<input id="phone" type="tel" inputmode="tel" placeholder="77 123 45 67" autocomplete="tel"></label>
         </div>
+        <div class="grid">
+          <label for="rname">Nom du destinataire<input id="rname" autocomplete="off"></label>
+          <label for="rphone">Numéro du destinataire<input id="rphone" type="tel" inputmode="tel" placeholder="78 123 45 67" autocomplete="off"></label>
+        </div>
+        <div id="hours" style="padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.95rem"></div>
         <div class="price" aria-live="polite">
           <div><small>Prix de la livraison</small><br><strong id="price">1 000 FCFA</strong></div>
           <small id="why">Livraison normale, partout à Dakar</small>
@@ -147,11 +152,13 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
 var WHATSAPP = "221776723835";
 var PRICES = {normal:1000, urgent:2000};
 function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";}
-function speed(){return document.querySelector('input[name="speed"]:checked').value;}
+function speed(){var r=document.querySelector('input[name="speed"]:checked');return r?r.value:"";}
 function compute(){
-  var s=speed(), p=PRICES[s];
+  var s=speed(), p=PRICES[s]||0;
+  if(!s){document.getElementById("price").textContent="À choisir";document.getElementById("why").textContent="Choisis normale ou express ci-dessus";document.getElementById("hours").innerHTML="<b>Récupération des colis : de 10h à 16h.</b> Choisis ta livraison : normale (livrée à 17h) ou express (30 minutes maximum).";return 0;}
   document.getElementById("price").textContent=fmt(p);
-  document.getElementById("why").textContent=s==="urgent"?"Livraison urgente, à l'heure":"Livraison normale, partout à Dakar";
+  document.getElementById("why").textContent=s==="urgent"?"Livraison express, 30 minutes maximum":"Livraison normale, partout à Dakar";
+  document.getElementById("hours").innerHTML="<b>Récupération des colis : de 10h à 16h.</b> "+(s==="urgent"?"Livraison express : ton colis est livré en 30 minutes maximum.":"Livraison à 17h.");
   return p;
 }
 document.querySelectorAll('input[name="speed"]').forEach(function(r){r.addEventListener("change",compute);});
@@ -161,17 +168,18 @@ document.getElementById("f").addEventListener("submit",function(e){
   e.preventDefault();
   var v=function(id){return document.getElementById(id).value.trim();};
   var err=document.getElementById("err");
-  if(!v("what")||!v("toAddr")||!v("name")||!v("phone")){err.textContent="Complète au moins : ce qu'il faut livrer, l'adresse de livraison, ton nom et ton numéro.";return;}
+  if(!speed()){err.textContent="Choisis d'abord ta livraison : normale ou express.";return;}
+  if(!v("what")||!v("toAddr")||!v("name")||!v("phone")||!v("rname")||!v("rphone")){err.textContent="Complète : ce qu'il faut livrer, l'adresse de livraison, le nom et le numéro de l'expéditeur, le nom et le numéro du destinataire.";return;}
   err.textContent="";
   var type=document.querySelector('input[name="type"]:checked').value;
   var s=speed(), p=compute();
   var msg="Bonjour, je souhaite une livraison.\n\nType : "+type+
-    "\nRapidité : "+(s==="urgent"?"Urgente, à l'heure":"Normale")+
+    "\nRapidité : "+(s==="urgent"?"Express, 30 minutes maximum":"Normale, livraison à 17h")+"\nRécupération des colis : 10h à 16h"+
     "\nRamassage : "+(v("fromAddr")||"à préciser")+
     "\nLivraison : "+v("toAddr")+
     "\nÀ livrer : "+v("what")+
     "\nPrix : "+fmt(p)+
-    "\n\nNom : "+v("name")+"\nTéléphone : "+v("phone");
+    "\n\nExpéditeur : "+v("name")+" ("+v("phone")+")\nDestinataire : "+v("rname")+" ("+v("rphone")+")";
   var url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
   var link=document.getElementById("wa"); link.href=url;
   document.getElementById("sent").style.display="block";
