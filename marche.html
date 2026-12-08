@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yoné Marché</title>
+<title>Dieunde Ak Diaye Si Lou Yombou</title>
 <style>
 /* Mise en page : en-tête, accroche + recherche, catégories, annonces publiées, étapes, formulaire "Vendre" avec photos, espace admin */
 :root{
@@ -48,7 +48,8 @@ textarea{min-height:92px;resize:vertical}
 .price{font-family:var(--font-display);font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
 .meta{color:var(--muted);font-size:.86rem}
 .desc{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
-.card .btn.buy{margin:0 14px 14px;background:var(--wa);color:#fff}
+.card .btn.buy{margin:0 14px 8px;background:var(--wa);color:#fff}
+.card .btn.deliver{margin:0 14px 14px}
 .empty{padding:32px 0;color:var(--muted)}
 section.blk{margin-top:44px}
 section.blk h2{font-size:1.5rem;margin-bottom:14px}
@@ -86,12 +87,12 @@ footer a{color:var(--muted)}
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo">Yoné<span>.</span>Marché</div>
+    <div class="logo">Dieunde Ak Diaye <span>Si Lou Yombou</span></div>
     <a class="btn" href="#vendre">Vendre un article</a>
   </header>
 
   <section class="hero">
-    <h1>Achète et vends à Dakar, simplement.</h1>
+    <h1>Achète et vends partout au Sénégal.</h1>
     <p>Tu as un article à vendre ? Poste ton annonce avec tes photos. Tu veux acheter ? Contacte le vendeur sur WhatsApp. La livraison est possible partout à Dakar.</p>
     <label for="q" style="max-width:520px">Chercher un article<input id="q" type="search" placeholder="Ex : téléphone, sac, ventilateur" autocomplete="off"></label>
   </section>
@@ -146,7 +147,7 @@ footer a{color:var(--muted)}
     <div id="alist"></div>
   </section>
 
-  <footer>Yoné Marché, Dakar. Contact : WhatsApp +221 77 672 38 35. <a href="#admin" id="adminlink">Admin</a></footer>
+  <footer>Dieunde Ak Diaye Si Lou Yombou, Sénégal. Contact : WhatsApp +221 77 672 38 35. <a href="#admin" id="adminlink">Admin</a></footer>
 </div>
 
 <script type="module">
@@ -177,6 +178,10 @@ function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" FCFA";
 function digits(s){return String(s).replace(/\D/g,"");}
 function phone(t){var d=digits(t);if(d.length===9)d="221"+d;return d;}
 function wa(num,msg){return "https://wa.me/"+num+"?text="+encodeURIComponent(msg);}
+function deliverUrl(p){
+  return "https://yonesilougaw.github.io/?a="+encodeURIComponent(p.titre||"")+"&v="+encodeURIComponent(p.ville||"")+
+    "&n="+encodeURIComponent(p.vendeur||"")+"&t="+encodeURIComponent(p.tel||"")+"#commander";
+}
 
 /* ---------- Annonces publiées ---------- */
 var ADS=[], cat="Tout", q="";
@@ -205,12 +210,13 @@ function render(){
     var imgs=p.imgs||[];
     var ph=imgs.length?'<img src="'+esc(imgs[0])+'" alt="'+esc(p.titre)+'" data-main="'+p.id+'">':esc((p.titre||"?").charAt(0).toUpperCase());
     var th=imgs.length>1?'<div class="thumbs">'+imgs.map(function(s,k){return '<button type="button" data-id="'+p.id+'" data-k="'+k+'" aria-label="Photo '+(k+1)+'"'+(k===0?' aria-current="true"':'')+'><img src="'+esc(s)+'" alt=""></button>';}).join("")+'</div>':"";
-    var msg="Bonjour, je suis intéressé par : "+p.titre+" ("+fmt(p.prix)+") vu sur Yoné Marché.";
+    var msg="Bonjour, je suis intéressé par : "+p.titre+" ("+fmt(p.prix)+") vu sur Dieunde Ak Diaye Si Lou Yombou.";
     return '<article class="card"><div class="ph">'+ph+'</div>'+th+
       '<div class="body"><h3>'+esc(p.titre)+'</h3><div class="price">'+fmt(p.prix)+'</div>'+
-      '<div class="meta">'+esc(p.etat)+' · '+esc(p.ville||"Dakar")+' · '+esc(p.vendeur||"")+'</div>'+
+      '<div class="meta">'+esc(p.etat)+' · '+esc(p.ville||"Sénégal")+' · '+esc(p.vendeur||"")+'</div>'+
       (p.desc?'<div class="desc">'+esc(p.desc)+'</div>':"")+'</div>'+
-      '<a class="btn buy" href="'+wa(phone(p.tel),msg)+'" target="_blank" rel="noopener">Acheter sur WhatsApp</a></article>';
+      '<a class="btn buy" href="'+wa(phone(p.tel),msg)+'" target="_blank" rel="noopener">Acheter sur WhatsApp</a>'+
+      '<a class="btn alt deliver" href="'+esc(deliverUrl(p))+'" target="_blank" rel="noopener">Faire livrer à Dakar, dès 1 000 FCFA</a></article>';
   }).join("");
   grid.querySelectorAll(".thumbs button").forEach(function(b){
     b.onclick=function(){
@@ -280,7 +286,7 @@ $("f").addEventListener("submit",async function(e){
       titre:titre, prix:prix, cat:v("pcat"), etat:v("pstate"), ville:v("pcity"), desc:v("pdesc"),
       vendeur:v("sname"), tel:phone(v("sphone")), imgs:PHOTOS, statut:"en_attente", createdAt:serverTimestamp()
     });
-    var msg="Bonjour, je viens de poster une annonce sur Yoné Marché : "+titre+" ("+fmt(prix)+"). Merci de la publier.";
+    var msg="Bonjour, je viens de poster une annonce sur Dieunde Ak Diaye Si Lou Yombou : "+titre+" ("+fmt(prix)+"). Merci de la publier.";
     $("sent").style.display="block";
     $("sent").innerHTML='Ton annonce est bien envoyée. Elle apparaîtra après vérification. Pour aller plus vite, <a href="'+wa(WHATSAPP,msg)+'" target="_blank" rel="noopener">préviens-nous sur WhatsApp</a>.';
     $("f").reset(); PHOTOS=[]; $("prev").innerHTML="";
